@@ -1,0 +1,19 @@
+# Dependensi
+node_modules/
+
+# Environment & rahasia (JANGAN pernah di-commit ke repositori - Bab 7.3 SDD)
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
+
+# Build output
+dist/
+frontend/dist/
+
+# Log & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
