@@ -109,10 +109,10 @@ export default function LoginPage() {
 
         <div className="pt-4 border-t border-slate-100 text-center">
           <Link
-            to="/meja/QR-MEJA-08"
+            to="/"
             className="text-xs font-semibold text-primary hover:underline"
           >
-            ← Kembali ke Halaman Pemesanan Pelanggan (Meja 08)
+            ← Kembali ke Halaman Scan QR Pelanggan
           </Link>
         </div>
       </div>

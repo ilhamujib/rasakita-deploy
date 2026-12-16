@@ -7,7 +7,7 @@ import { formatRupiah } from '../../utils/format';
 import { getMenuImage } from '../../utils/menuImages';
 
 export default function DetailMenuPage() {
-  const { qrCode = 'QR-MEJA-08', idMenu } = useParams();
+  const { qrCode = 'RASAKITA-MEJA-08', idMenu } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
   const { addItem, setTableContext } = useCart();

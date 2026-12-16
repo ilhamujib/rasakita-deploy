@@ -22,16 +22,16 @@ ON DUPLICATE KEY UPDATE
   password = VALUES(password),
   role = VALUES(role);
 
--- 2. Meja 01 s.d. 08 dengan kode QR unik
+-- 2. Meja 01 s.d. 08 dengan kode QR unik (RASAKITA-MEJA-01 s.d. RASAKITA-MEJA-08)
 INSERT INTO meja (id_meja, nomor_meja, qr_code, status_meja) VALUES
-  (1, '01', 'QR-MEJA-01', 'Tersedia'),
-  (2, '02', 'QR-MEJA-02', 'Tersedia'),
-  (3, '03', 'QR-MEJA-03', 'Tersedia'),
-  (4, '04', 'QR-MEJA-04', 'Tersedia'),
-  (5, '05', 'QR-MEJA-05', 'Tersedia'),
-  (6, '06', 'QR-MEJA-06', 'Tersedia'),
-  (7, '07', 'QR-MEJA-07', 'Tersedia'),
-  (8, '08', 'QR-MEJA-08', 'Tersedia')
+  (1, '01', 'RASAKITA-MEJA-01', 'Tersedia'),
+  (2, '02', 'RASAKITA-MEJA-02', 'Tersedia'),
+  (3, '03', 'RASAKITA-MEJA-03', 'Tersedia'),
+  (4, '04', 'RASAKITA-MEJA-04', 'Tersedia'),
+  (5, '05', 'RASAKITA-MEJA-05', 'Tersedia'),
+  (6, '06', 'RASAKITA-MEJA-06', 'Tersedia'),
+  (7, '07', 'RASAKITA-MEJA-07', 'Tersedia'),
+  (8, '08', 'RASAKITA-MEJA-08', 'Tersedia')
 ON DUPLICATE KEY UPDATE
   qr_code = VALUES(qr_code),
   status_meja = VALUES(status_meja);

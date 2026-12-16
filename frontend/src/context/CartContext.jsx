@@ -8,7 +8,7 @@ function storageKey(qrCode) {
 }
 
 export function CartProvider({ children }) {
-  const [activeQr, setActiveQr] = useState('QR-MEJA-08');
+  const [activeQr, setActiveQr] = useState('RASAKITA-MEJA-08');
   const [meja, setMeja] = useState(null);
   const [idKeranjang, setIdKeranjang] = useState(null);
   const [items, setItems] = useState([]);

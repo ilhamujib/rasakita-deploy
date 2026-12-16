@@ -1,8 +1,9 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import DemoQuickSwitcher from './components/DemoQuickSwitcher';
+import ScanQrPage from './pages/customer/ScanQrPage';
 import BerandaMenuPage from './pages/customer/BerandaMenuPage';
 import DetailMenuPage from './pages/customer/DetailMenuPage';
 import KeranjangPage from './pages/customer/KeranjangPage';
@@ -15,13 +16,27 @@ import NotaPage from './pages/staff/NotaPage';
 import ManajemenMenuPage from './pages/staff/ManajemenMenuPage';
 import LaporanTransaksiPage from './pages/staff/LaporanTransaksiPage';
 
+/**
+ * Mendukung tautan QR berbentuk /menu?qr=RASAKITA-MEJA-08 agar langsung masuk ke WF-01
+ */
+function MenuQueryRedirect() {
+  const [params] = useSearchParams();
+  const qr = params.get('qr');
+  if (qr && qr.trim()) {
+    return <Navigate to={`/meja/${encodeURIComponent(qr.trim())}`} replace />;
+  }
+  return <Navigate to="/" replace />;
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <CartProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Navigate to="/meja/QR-MEJA-08" replace />} />
+            {/* Halaman Pembuka: Scan QR Code (UC-01) */}
+            <Route path="/" element={<ScanQrPage />} />
+            <Route path="/menu" element={<MenuQueryRedirect />} />
 
             {/* Alur Pelanggan (WF-01 s.d. WF-04) */}
             <Route path="/meja/:qrCode" element={<BerandaMenuPage />} />
@@ -91,7 +106,7 @@ export default function App() {
               }
             />
 
-            <Route path="*" element={<Navigate to="/meja/QR-MEJA-08" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
 
           {/* Floating Demo Quick-Switcher untuk presentasi */}

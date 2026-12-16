@@ -36,7 +36,7 @@ export default function DemoQuickSwitcher() {
 
   const handleScanMeja = (nomor) => {
     setOpen(false);
-    navigate(`/meja/QR-MEJA-${nomor}`);
+    navigate(`/meja/RASAKITA-MEJA-${nomor}`);
   };
 
   return (
@@ -72,6 +72,16 @@ export default function DemoQuickSwitcher() {
               <QrCode className="w-3.5 h-3.5 text-primary" />
               Simulasi Scan QR Pelanggan
             </p>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                navigate('/');
+              }}
+              className="w-full py-2 px-3 rounded-xl border border-primary/30 bg-soft hover:bg-slate-200 text-primary text-xs font-semibold transition"
+            >
+              Halaman Scan QR (UC-01)
+            </button>
             <button
               type="button"
               onClick={() => handleScanMeja('08')}

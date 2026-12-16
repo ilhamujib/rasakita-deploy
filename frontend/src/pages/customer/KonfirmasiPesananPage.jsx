@@ -12,7 +12,7 @@ const STATUS_STEPS = [
 ];
 
 export default function KonfirmasiPesananPage() {
-  const { qrCode = 'QR-MEJA-08', nomorPesanan } = useParams();
+  const { qrCode = 'RASAKITA-MEJA-08', nomorPesanan } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
 

@@ -8,7 +8,7 @@ import { getMenuImage } from '../../utils/menuImages';
 import { BrandHeader } from '../../components/BrandHeader';
 
 export default function BerandaMenuPage() {
-  const { qrCode = 'QR-MEJA-08' } = useParams();
+  const { qrCode = 'RASAKITA-MEJA-08' } = useParams();
   const navigate = useNavigate();
   const { items, totalItems, totalHarga, setTableContext, addItem } = useCart();
 
@@ -117,10 +117,10 @@ export default function BerandaMenuPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigate('/meja/QR-MEJA-08')}
+                  onClick={() => navigate('/')}
                   className="w-full min-h-[44px] bg-white border border-slate-300 text-ink-primary font-semibold rounded-xl transition hover:bg-slate-50"
                 >
-                  Coba Simulasi Meja 08
+                  Pindai Ulang / Pilih Meja Manual
                 </button>
               </div>
             </div>

@@ -7,7 +7,7 @@ import { formatRupiah } from '../../utils/format';
 import { getMenuImage } from '../../utils/menuImages';
 
 export default function KeranjangPage() {
-  const { qrCode = 'QR-MEJA-08' } = useParams();
+  const { qrCode = 'RASAKITA-MEJA-08' } = useParams();
   const navigate = useNavigate();
   const {
     meja,

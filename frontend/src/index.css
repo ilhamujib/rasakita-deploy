@@ -36,3 +36,17 @@
     background-color: #FFFFFF !important;
   }
 }
+
+/* Pastikan tampilan video kamera html5-qrcode terlihat jelas dan penuh */
+#rasakita-qr-reader {
+  width: 100%;
+  min-height: 260px;
+}
+#rasakita-qr-reader video {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 260px;
+  display: block !important;
+  object-fit: cover;
+}
+
