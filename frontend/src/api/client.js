@@ -1,4 +1,9 @@
-const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
+const RAW_API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000')
+  .trim()
+  .replace(/\/+$/, '');
+
+const API_BASE = RAW_API_URL.endsWith('/api/v1') ? RAW_API_URL : `${RAW_API_URL}/api/v1`;
+const API_TIMEOUT_MS = 65000;
 
 export class ApiError extends Error {
   constructor(message, status, code, errors = []) {
@@ -10,7 +15,10 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiRequest(endpoint, { method = 'GET', body, token } = {}) {
+export async function apiRequest(
+  endpoint,
+  { method = 'GET', body, token, timeoutMs = API_TIMEOUT_MS } = {}
+) {
   const headers = {
     'Content-Type': 'application/json'
   };
@@ -18,11 +26,33 @@ export async function apiRequest(endpoint, { method = 'GET', body, token } = {})
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE}${endpoint}`, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${endpoint}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: controller.signal
+    });
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new ApiError(
+        'Waktu koneksi ke server habis. Server mungkin sedang aktif kembali, silakan coba lagi.',
+        408,
+        'REQUEST_TIMEOUT'
+      );
+    }
+    throw new ApiError(
+      'Tidak dapat terhubung ke server. Periksa koneksi internet Anda dan coba lagi.',
+      0,
+      'NETWORK_ERROR'
+    );
+  } finally {
+    clearTimeout(timeoutId);
+  }
 
   let payload = null;
   try {
