@@ -14,8 +14,6 @@ const DEMO_ACCOUNTS = [
 const MEJA_LIST = ['01', '02', '03', '04', '05', '06', '07', '08'];
 
 export default function DemoQuickSwitcher() {
-  if (!import.meta.env.DEV) return null;
-
   const [open, setOpen] = useState(false);
   const [loadingRole, setLoadingRole] = useState('');
   const [errMsg, setErrMsg] = useState('');

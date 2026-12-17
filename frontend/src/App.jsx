@@ -120,8 +120,8 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
 
-          {/* Floating Demo Quick-Switcher untuk presentasi (hanya mode development) */}
-          {import.meta.env.DEV && <DemoQuickSwitcher />}
+          {/* Floating Demo Quick-Switcher untuk presentasi */}
+          <DemoQuickSwitcher />
         </BrowserRouter>
       </CartProvider>
     </AuthProvider>
