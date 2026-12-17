@@ -8,10 +8,29 @@ const apiRoutes = require('./routes/apiRoutes');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
+const HOST = '0.0.0.0';
+
+// Diperlukan saat berjalan di balik reverse proxy (mis. Render) agar express-rate-limit akurat
+app.set('trust proxy', 1);
+
+const defaultCorsOrigins = ['http://localhost:5173'];
+const envCorsOrigins = (process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+const allowedCorsOrigins = Array.from(new Set([...defaultCorsOrigins, ...envCorsOrigins]));
 
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN || true,
+    origin(origin, callback) {
+      // Izinkan permintaan tanpa header Origin (health check, curl, server-to-server)
+      if (!origin) return callback(null, true);
+      const normalizedOrigin = origin.replace(/\/+$/, '');
+      if (allowedCorsOrigins.includes('*') || allowedCorsOrigins.includes(normalizedOrigin)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
     credentials: true
   })
 );
@@ -55,6 +74,6 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server backend RasaKita berjalan di http://localhost:${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`Server backend RasaKita berjalan di http://${HOST}:${PORT}`);
 });

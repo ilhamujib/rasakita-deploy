@@ -2,7 +2,9 @@ const path = require('path');
 const mysql = require('mysql2/promise');
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 
-const pool = mysql.createPool({
+const useSsl = String(process.env.DB_SSL || '').trim().toLowerCase() === 'true';
+
+const poolConfig = {
   host: process.env.DB_HOST || '127.0.0.1',
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER || 'root',
@@ -11,7 +13,18 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-  decimalNumbers: true
-});
+  decimalNumbers: true,
+  idleTimeout: 60000,
+  enableKeepAlive: true
+};
+
+if (useSsl) {
+  poolConfig.ssl = {
+    minVersion: 'TLSv1.2',
+    rejectUnauthorized: true
+  };
+}
+
+const pool = mysql.createPool(poolConfig);
 
 module.exports = pool;
