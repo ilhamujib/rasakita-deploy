@@ -50,10 +50,11 @@ export function CartProvider({ children }) {
     setMeja(mejaData);
   };
 
-  const ensureServerKeranjang = async (idMejaTarget) => {
+  const ensureServerKeranjang = async (idMejaTarget, qrCodeTarget) => {
     const idMejaUse = idMejaTarget || meja?.id_meja;
+    const qrCodeUse = qrCodeTarget || meja?.qr_code || activeQr;
     if (!idMejaUse) throw new Error('Identitas meja tidak ditemukan.');
-    const res = await api.initKeranjang(idMejaUse);
+    const res = await api.initKeranjang(idMejaUse, qrCodeUse);
     const serverCartId = res.data.id_keranjang;
     setIdKeranjang(serverCartId);
     return serverCartId;

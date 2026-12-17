@@ -14,6 +14,7 @@ import PembaruanStatusPage from './pages/staff/PembaruanStatusPage';
 import PembayaranKasirPage from './pages/staff/PembayaranKasirPage';
 import NotaPage from './pages/staff/NotaPage';
 import ManajemenMenuPage from './pages/staff/ManajemenMenuPage';
+import ManajemenMejaPage from './pages/staff/ManajemenMejaPage';
 import LaporanTransaksiPage from './pages/staff/LaporanTransaksiPage';
 
 /**
@@ -96,6 +97,16 @@ export default function App() {
               }
             />
 
+            {/* Manajemen Meja & QR Code Admin (FR-01) */}
+            <Route
+              path="/admin/meja"
+              element={
+                <ProtectedRoute allowedRoles={['Admin']}>
+                  <ManajemenMejaPage />
+                </ProtectedRoute>
+              }
+            />
+
             {/* Laporan Transaksi Pemilik & Admin (WF-10) */}
             <Route
               path="/laporan"
@@ -109,8 +120,8 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
 
-          {/* Floating Demo Quick-Switcher untuk presentasi */}
-          <DemoQuickSwitcher />
+          {/* Floating Demo Quick-Switcher untuk presentasi (hanya mode development) */}
+          {import.meta.env.DEV && <DemoQuickSwitcher />}
         </BrowserRouter>
       </CartProvider>
     </AuthProvider>

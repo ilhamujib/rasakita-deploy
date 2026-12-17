@@ -12,6 +12,10 @@ frontend/.env
 dist/
 frontend/dist/
 
+# Pencadangan basis data
+backend/backups/
+*.bak
+
 # Log & OS files
 *.log
 npm-debug.log*

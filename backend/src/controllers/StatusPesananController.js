@@ -70,37 +70,38 @@ const StatusPesananController = {
    * Memperbarui status pesanan secara berurutan sesuai STM-01 (UC-08, WF-06)
    */
   async perbaruiStatusPesanan(req, res) {
-    const { nomorPesanan } = req.params;
-    const rawStatus = req.body.status_baru ?? req.body.statusBaru ?? req.body.status_pesanan;
-    const statusBaru = typeof rawStatus === 'string' ? rawStatus.trim().toUpperCase() : '';
-
-    if (!VALID_ENUM_STATUS.includes(statusBaru)) {
-      return res.status(400).json({
-        status: 'error',
-        code: 'STATUS_TIDAK_DIKENALI',
-        message: 'Nilai status pesanan tidak dikenali.'
-      });
-    }
-
-    const pesanan = await RestoranModel.findPesananByNomor(nomorPesanan);
-    if (!pesanan) {
-      return res.status(404).json({
-        status: 'error',
-        code: 'PESANAN_TIDAK_DITEMUKAN',
-        message: 'Pesanan tidak ditemukan.'
-      });
-    }
-
-    if (!isTransisiValid(pesanan.status_pesanan, statusBaru)) {
-      return res.status(409).json({
-        status: 'error',
-        code: 'TRANSISI_STATUS_TIDAK_VALID',
-        message: 'Transisi status pesanan tidak valid.'
-      });
-    }
-
-    const conn = await pool.getConnection();
+    let conn = null;
     try {
+      const { nomorPesanan } = req.params;
+      const rawStatus = req.body.status_baru ?? req.body.statusBaru ?? req.body.status_pesanan;
+      const statusBaru = typeof rawStatus === 'string' ? rawStatus.trim().toUpperCase() : '';
+
+      if (!VALID_ENUM_STATUS.includes(statusBaru)) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'STATUS_TIDAK_DIKENALI',
+          message: 'Nilai status pesanan tidak dikenali.'
+        });
+      }
+
+      const pesanan = await RestoranModel.findPesananByNomor(nomorPesanan);
+      if (!pesanan) {
+        return res.status(404).json({
+          status: 'error',
+          code: 'PESANAN_TIDAK_DITEMUKAN',
+          message: 'Pesanan tidak ditemukan.'
+        });
+      }
+
+      if (!isTransisiValid(pesanan.status_pesanan, statusBaru)) {
+        return res.status(409).json({
+          status: 'error',
+          code: 'TRANSISI_STATUS_TIDAK_VALID',
+          message: 'Transisi status pesanan tidak valid.'
+        });
+      }
+
+      conn = await pool.getConnection();
       await conn.beginTransaction();
       await RestoranModel.updateStatusPesananAtomic(nomorPesanan, statusBaru, conn);
       await conn.commit();
@@ -124,7 +125,13 @@ const StatusPesananController = {
         }
       });
     } catch (err) {
-      await conn.rollback();
+      if (conn) {
+        try {
+          await conn.rollback();
+        } catch (_) {
+          // Abaikan galat rollback sekunder
+        }
+      }
       console.error('Error perbaruiStatusPesanan:', err);
       return res.status(500).json({
         status: 'error',
@@ -132,7 +139,7 @@ const StatusPesananController = {
         message: 'Gagal memperbarui status pesanan.'
       });
     } finally {
-      conn.release();
+      if (conn) conn.release();
     }
   }
 };

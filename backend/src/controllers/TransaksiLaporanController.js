@@ -98,59 +98,68 @@ const TransaksiLaporanController = {
    * Spesifikasi Modul Bab 6.5.
    */
   async prosesPembayaran(req, res) {
-    const nomorPesanan = String(req.body.nomor_pesanan ?? req.body.nomorPesanan ?? '').trim();
-    const metodePembayaran = String(req.body.metode_pembayaran ?? req.body.metodePembayaran ?? '').trim();
-    const jumlahBayar = Number(req.body.jumlah_bayar ?? req.body.jumlahBayar);
-
-    if (!metodePembayaran) {
-      return res.status(400).json({
-        status: 'error',
-        code: 'METODE_KOSONG',
-        message: 'Metode pembayaran wajib dipilih.'
-      });
-    }
-
-    if (!nomorPesanan) {
-      return res.status(400).json({
-        status: 'error',
-        code: 'BAD_REQUEST',
-        message: 'Nomor pesanan wajib diisi.'
-      });
-    }
-
-    const pesanan = await RestoranModel.findPesananByNomor(nomorPesanan);
-    if (!pesanan) {
-      return res.status(404).json({
-        status: 'error',
-        code: 'PESANAN_TIDAK_DITEMUKAN',
-        message: 'Data pesanan tidak ditemukan.'
-      });
-    }
-
-    const sudahBayar = await RestoranModel.findTransaksiByNomorPesanan(nomorPesanan);
-    if (sudahBayar) {
-      return res.status(409).json({
-        status: 'error',
-        code: 'SUDAH_DILUNASI',
-        message: 'Pesanan ini sudah dilunasi sebelumnya.'
-      });
-    }
-
-    // Hitung total pembayaran di sisi server dari detail_pesanan.subtotal (NFR-04)
-    const totalPembayaran = await RestoranModel.getTotalTagihanPesanan(nomorPesanan);
-
-    if (Number.isNaN(jumlahBayar) || jumlahBayar < totalPembayaran) {
-      return res.status(422).json({
-        status: 'error',
-        code: 'PEMBAYARAN_KURANG',
-        message: 'Jumlah pembayaran kurang dari total tagihan.'
-      });
-    }
-
-    const kembalian = Number((jumlahBayar - totalPembayaran).toFixed(2));
-
-    const conn = await pool.getConnection();
+    let conn = null;
     try {
+      const nomorPesanan = String(req.body.nomor_pesanan ?? req.body.nomorPesanan ?? '').trim();
+      const metodePembayaran = String(req.body.metode_pembayaran ?? req.body.metodePembayaran ?? '').trim();
+      const jumlahBayar = Number(req.body.jumlah_bayar ?? req.body.jumlahBayar);
+
+      if (!metodePembayaran) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'METODE_KOSONG',
+          message: 'Metode pembayaran wajib dipilih.'
+        });
+      }
+
+      if (!nomorPesanan) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'BAD_REQUEST',
+          message: 'Nomor pesanan wajib diisi.'
+        });
+      }
+
+      const pesanan = await RestoranModel.findPesananByNomor(nomorPesanan);
+      if (!pesanan) {
+        return res.status(404).json({
+          status: 'error',
+          code: 'PESANAN_TIDAK_DITEMUKAN',
+          message: 'Data pesanan tidak ditemukan.'
+        });
+      }
+
+      const sudahBayar = await RestoranModel.findTransaksiByNomorPesanan(nomorPesanan);
+      if (sudahBayar) {
+        return res.status(409).json({
+          status: 'error',
+          code: 'SUDAH_DILUNASI',
+          message: 'Pesanan ini sudah dilunasi sebelumnya.'
+        });
+      }
+
+      if (pesanan.status_pesanan !== 'SELESAI') {
+        return res.status(409).json({
+          status: 'error',
+          code: 'PESANAN_BELUM_SELESAI',
+          message: 'Pesanan belum selesai diproses dapur dan belum dapat dibayar.'
+        });
+      }
+
+      // Hitung total pembayaran di sisi server dari detail_pesanan.subtotal (NFR-04)
+      const totalPembayaran = await RestoranModel.getTotalTagihanPesanan(nomorPesanan);
+
+      if (Number.isNaN(jumlahBayar) || jumlahBayar < totalPembayaran) {
+        return res.status(422).json({
+          status: 'error',
+          code: 'PEMBAYARAN_KURANG',
+          message: 'Jumlah pembayaran kurang dari total tagihan.'
+        });
+      }
+
+      const kembalian = Number((jumlahBayar - totalPembayaran).toFixed(2));
+
+      conn = await pool.getConnection();
       await conn.beginTransaction();
 
       const idTransaksi = await RestoranModel.insertTransaksiPembayaran(
@@ -198,7 +207,13 @@ const TransaksiLaporanController = {
         }
       });
     } catch (err) {
-      await conn.rollback();
+      if (conn) {
+        try {
+          await conn.rollback();
+        } catch (_) {
+          // Abaikan galat rollback sekunder
+        }
+      }
       console.error('Error prosesPembayaran:', err);
       return res.status(500).json({
         status: 'error',
@@ -206,7 +221,7 @@ const TransaksiLaporanController = {
         message: 'Gagal memproses pembayaran, silakan coba kembali.'
       });
     } finally {
-      conn.release();
+      if (conn) conn.release();
     }
   },
 

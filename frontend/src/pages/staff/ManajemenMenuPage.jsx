@@ -36,6 +36,12 @@ export default function ManajemenMenuPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
 
+  // State kelola kategori menu
+  const [newKategoriName, setNewKategoriName] = useState('');
+  const [savingKategori, setSavingKategori] = useState(false);
+  const [editingKategoriId, setEditingKategoriId] = useState(null);
+  const [editingKategoriName, setEditingKategoriName] = useState('');
+
   const loadData = useCallback(async () => {
     try {
       const [menuRes, katRes] = await Promise.all([
@@ -139,6 +145,66 @@ export default function ManajemenMenuPage() {
     }
   };
 
+  const handleCreateKategori = async (e) => {
+    e.preventDefault();
+    const nama = newKategoriName.trim();
+    if (!nama) return;
+    setErrorMsg('');
+    setSuccessMsg('');
+    setSavingKategori(true);
+    try {
+      await api.createKategori(token, { nama_kategori: nama });
+      setNewKategoriName('');
+      setSuccessMsg(`Kategori "${nama}" berhasil ditambahkan.`);
+      await loadData();
+    } catch (err) {
+      setErrorMsg(err.message || 'Gagal menambahkan kategori.');
+    } finally {
+      setSavingKategori(false);
+    }
+  };
+
+  const handleStartEditKategori = (kat) => {
+    setEditingKategoriId(kat.id_kategori);
+    setEditingKategoriName(kat.nama_kategori);
+    setErrorMsg('');
+  };
+
+  const handleSaveEditKategori = async (idKategori) => {
+    const nama = editingKategoriName.trim();
+    if (!nama) {
+      setErrorMsg('Nama kategori tidak boleh kosong.');
+      return;
+    }
+    setErrorMsg('');
+    setSuccessMsg('');
+    setSavingKategori(true);
+    try {
+      await api.updateKategori(token, idKategori, { nama_kategori: nama });
+      setEditingKategoriId(null);
+      setEditingKategoriName('');
+      setSuccessMsg('Kategori menu berhasil diperbarui.');
+      await loadData();
+    } catch (err) {
+      setErrorMsg(err.message || 'Gagal memperbarui kategori.');
+    } finally {
+      setSavingKategori(false);
+    }
+  };
+
+  const handleDeleteKategori = async (kat) => {
+    if (!window.confirm(`Hapus kategori "${kat.nama_kategori}"?`)) return;
+    setErrorMsg('');
+    setSuccessMsg('');
+    try {
+      await api.deleteKategori(token, kat.id_kategori);
+      setSuccessMsg(`Kategori "${kat.nama_kategori}" berhasil dihapus.`);
+      await loadData();
+    } catch (err) {
+      setErrorMsg(err.message || 'Gagal menghapus kategori.');
+    }
+  };
+
   return (
     <StaffLayout
       title="Manajemen Menu"
@@ -177,6 +243,104 @@ export default function ManajemenMenuPage() {
           <span>{successMsg}</span>
         </div>
       )}
+
+      {/* Kelola Kategori Menu */}
+      <section className="mb-6 bg-surface border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h2 className="text-base font-bold text-ink-primary">Kelola Kategori Menu</h2>
+            <p className="text-xs text-ink-secondary">
+              Tambahkan, ubah, atau hapus kategori pengelompokan menu restoran.
+            </p>
+          </div>
+          <form onSubmit={handleCreateKategori} className="flex items-center gap-2 w-full sm:w-auto">
+            <input
+              type="text"
+              value={newKategoriName}
+              onChange={(e) => setNewKategoriName(e.target.value)}
+              placeholder="Nama kategori baru..."
+              maxLength={50}
+              className="flex-1 sm:w-56 min-h-[42px] px-3 rounded-xl border border-slate-300 text-sm focus:border-primary"
+            />
+            <button
+              type="submit"
+              disabled={savingKategori || !newKategoriName.trim()}
+              className="inline-flex items-center gap-1.5 min-h-[42px] px-4 bg-primary hover:bg-primary-hover disabled:opacity-60 text-white text-xs font-semibold rounded-xl transition shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              Tambah
+            </button>
+          </form>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {kategoriList.map((kat) => {
+            const isEditing = editingKategoriId === kat.id_kategori;
+            return (
+              <div
+                key={kat.id_kategori}
+                className="flex items-center gap-1.5 bg-soft border border-slate-200 rounded-xl px-3 py-1.5"
+              >
+                {isEditing ? (
+                  <>
+                    <input
+                      type="text"
+                      value={editingKategoriName}
+                      onChange={(e) => setEditingKategoriName(e.target.value)}
+                      maxLength={50}
+                      className="w-36 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-medium text-ink-primary"
+                    />
+                    <button
+                      type="button"
+                      disabled={savingKategori}
+                      onClick={() => handleSaveEditKategori(kat.id_kategori)}
+                      className="px-2 py-1 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-hover disabled:opacity-60"
+                    >
+                      Simpan
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingKategoriId(null);
+                        setEditingKategoriName('');
+                      }}
+                      className="p-1 rounded-lg text-ink-secondary hover:bg-slate-200"
+                      aria-label="Batal edit kategori"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-xs font-semibold text-ink-primary pr-1">
+                      {kat.nama_kategori}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Edit kategori ${kat.nama_kategori}`}
+                      onClick={() => handleStartEditKategori(kat)}
+                      className="p-1 rounded-lg text-ink-secondary hover:text-primary hover:bg-white transition"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Hapus kategori ${kat.nama_kategori}`}
+                      onClick={() => handleDeleteKategori(kat)}
+                      className="p-1 rounded-lg text-ink-secondary hover:text-red-600 hover:bg-white transition"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </>
+                )}
+              </div>
+            );
+          })}
+          {kategoriList.length === 0 && !loading && (
+            <p className="text-xs text-ink-secondary">Belum ada kategori menu terdaftar.</p>
+          )}
+        </div>
+      </section>
 
       {loading ? (
         <div className="h-64 bg-surface rounded-2xl border border-slate-200 animate-pulse" />

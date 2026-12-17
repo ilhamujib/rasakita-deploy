@@ -238,6 +238,362 @@ const MenuController = {
         message: 'Gagal menghapus menu.'
       });
     }
+  },
+
+  // ===== CRUD KATEGORI MENU (Admin - Bab 2.2, 2.4.1, CD-01) =====
+  /**
+   * POST /api/v1/kategori
+   */
+  async createKategori(req, res) {
+    try {
+      const nama_kategori =
+        typeof req.body.nama_kategori === 'string' ? req.body.nama_kategori.trim() : '';
+
+      if (!nama_kategori) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'BAD_REQUEST',
+          message: 'Nama kategori wajib diisi.'
+        });
+      }
+
+      const existing = await RestoranModel.findKategoriByName(nama_kategori);
+      if (existing) {
+        return res.status(409).json({
+          status: 'error',
+          code: 'KATEGORI_DUPLIKAT',
+          message: 'Nama kategori sudah terdaftar.'
+        });
+      }
+
+      const created = await RestoranModel.createKategori(nama_kategori);
+      return res.status(201).json({
+        status: 'success',
+        message: 'Kategori menu berhasil ditambahkan.',
+        data: created
+      });
+    } catch (err) {
+      if (err && err.code === 'ER_DUP_ENTRY') {
+        return res.status(409).json({
+          status: 'error',
+          code: 'KATEGORI_DUPLIKAT',
+          message: 'Nama kategori sudah terdaftar.'
+        });
+      }
+      console.error('Error createKategori:', err);
+      return res.status(500).json({
+        status: 'error',
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Gagal menambahkan kategori menu.'
+      });
+    }
+  },
+
+  /**
+   * PUT /api/v1/kategori/:idKategori
+   */
+  async updateKategori(req, res) {
+    try {
+      const idKategori = Number(req.params.idKategori);
+      if (!idKategori || Number.isNaN(idKategori)) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'BAD_REQUEST',
+          message: 'ID kategori tidak valid.'
+        });
+      }
+
+      const existing = await RestoranModel.findKategoriById(idKategori);
+      if (!existing) {
+        return res.status(404).json({
+          status: 'error',
+          code: 'KATEGORI_TIDAK_DITEMUKAN',
+          message: 'Data kategori tidak ditemukan.'
+        });
+      }
+
+      const nama_kategori =
+        typeof req.body.nama_kategori === 'string' ? req.body.nama_kategori.trim() : '';
+
+      if (!nama_kategori) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'BAD_REQUEST',
+          message: 'Nama kategori wajib diisi.'
+        });
+      }
+
+      const duplicate = await RestoranModel.findKategoriByName(nama_kategori);
+      if (duplicate && duplicate.id_kategori !== idKategori) {
+        return res.status(409).json({
+          status: 'error',
+          code: 'KATEGORI_DUPLIKAT',
+          message: 'Nama kategori sudah digunakan oleh kategori lain.'
+        });
+      }
+
+      const updated = await RestoranModel.updateKategori(idKategori, nama_kategori);
+      return res.status(200).json({
+        status: 'success',
+        message: 'Kategori menu berhasil diperbarui.',
+        data: updated
+      });
+    } catch (err) {
+      if (err && err.code === 'ER_DUP_ENTRY') {
+        return res.status(409).json({
+          status: 'error',
+          code: 'KATEGORI_DUPLIKAT',
+          message: 'Nama kategori sudah terdaftar.'
+        });
+      }
+      console.error('Error updateKategori:', err);
+      return res.status(500).json({
+        status: 'error',
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Gagal memperbarui kategori menu.'
+      });
+    }
+  },
+
+  /**
+   * DELETE /api/v1/kategori/:idKategori
+   */
+  async deleteKategori(req, res) {
+    try {
+      const idKategori = Number(req.params.idKategori);
+      if (!idKategori || Number.isNaN(idKategori)) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'BAD_REQUEST',
+          message: 'ID kategori tidak valid.'
+        });
+      }
+
+      const existing = await RestoranModel.findKategoriById(idKategori);
+      if (!existing) {
+        return res.status(404).json({
+          status: 'error',
+          code: 'KATEGORI_TIDAK_DITEMUKAN',
+          message: 'Data kategori tidak ditemukan.'
+        });
+      }
+
+      await RestoranModel.deleteKategori(idKategori);
+      return res.status(200).json({
+        status: 'success',
+        message: 'Kategori menu berhasil dihapus.'
+      });
+    } catch (err) {
+      if (err && err.code === 'ER_ROW_IS_REFERENCED_2') {
+        return res.status(409).json({
+          status: 'error',
+          code: 'KATEGORI_TERPAKAI',
+          message: 'Kategori masih digunakan oleh menu dan tidak dapat dihapus.'
+        });
+      }
+      console.error('Error deleteKategori:', err);
+      return res.status(500).json({
+        status: 'error',
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Gagal menghapus kategori menu.'
+      });
+    }
+  },
+
+  // ===== CRUD MEJA & GENERATOR QR CODE (Admin - FR-01 / generateQRMeja) =====
+  /**
+   * POST /api/v1/meja
+   */
+  async createMeja(req, res) {
+    try {
+      const rawNomor = typeof req.body.nomor_meja === 'string' ? req.body.nomor_meja.trim() : '';
+      const nomor_meja = rawNomor.slice(0, 10);
+      if (!nomor_meja) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'BAD_REQUEST',
+          message: 'Nomor meja wajib diisi.'
+        });
+      }
+
+      const rawQr = typeof req.body.qr_code === 'string' ? req.body.qr_code.trim() : '';
+      const qr_code = rawQr || `RASAKITA-MEJA-${nomor_meja.padStart(2, '0').toUpperCase()}`;
+
+      const status_meja =
+        req.body.status_meja !== undefined ? String(req.body.status_meja).trim() : 'Tersedia';
+      if (!['Tersedia', 'Terisi'].includes(status_meja)) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'STATUS_MEJA_TIDAK_VALID',
+          message: "Status meja harus bernilai 'Tersedia' atau 'Terisi'."
+        });
+      }
+
+      const existingNomor = await RestoranModel.findMejaByNomor(nomor_meja);
+      if (existingNomor) {
+        return res.status(409).json({
+          status: 'error',
+          code: 'MEJA_DUPLIKAT',
+          message: 'Nomor meja sudah terdaftar.'
+        });
+      }
+
+      const existingQr = await RestoranModel.findMejaByQrCode(qr_code);
+      if (existingQr) {
+        return res.status(409).json({
+          status: 'error',
+          code: 'MEJA_DUPLIKAT',
+          message: 'Kode QR meja sudah terdaftar.'
+        });
+      }
+
+      const created = await RestoranModel.createMeja({ nomor_meja, qr_code, status_meja });
+      return res.status(201).json({
+        status: 'success',
+        message: 'Meja baru berhasil ditambahkan.',
+        data: created
+      });
+    } catch (err) {
+      if (err && err.code === 'ER_DUP_ENTRY') {
+        return res.status(409).json({
+          status: 'error',
+          code: 'MEJA_DUPLIKAT',
+          message: 'Nomor meja atau QR Code sudah terdaftar.'
+        });
+      }
+      console.error('Error createMeja:', err);
+      return res.status(500).json({
+        status: 'error',
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Gagal menambahkan meja.'
+      });
+    }
+  },
+
+  /**
+   * PUT /api/v1/meja/:idMeja
+   */
+  async updateMeja(req, res) {
+    try {
+      const idMeja = Number(req.params.idMeja);
+      if (!idMeja || Number.isNaN(idMeja)) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'BAD_REQUEST',
+          message: 'ID meja tidak valid.'
+        });
+      }
+
+      const existing = await RestoranModel.findMejaById(idMeja);
+      if (!existing) {
+        return res.status(404).json({
+          status: 'error',
+          code: 'MEJA_TIDAK_DITEMUKAN',
+          message: 'Data meja tidak ditemukan.'
+        });
+      }
+
+      const nomor_meja =
+        req.body.nomor_meja !== undefined
+          ? String(req.body.nomor_meja).trim().slice(0, 10)
+          : existing.nomor_meja;
+      const qr_code =
+        req.body.qr_code !== undefined
+          ? String(req.body.qr_code).trim() ||
+            `RASAKITA-MEJA-${nomor_meja.padStart(2, '0').toUpperCase()}`
+          : existing.qr_code;
+      const status_meja =
+        req.body.status_meja !== undefined
+          ? String(req.body.status_meja).trim()
+          : existing.status_meja;
+
+      if (!nomor_meja) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'BAD_REQUEST',
+          message: 'Nomor meja tidak boleh kosong.'
+        });
+      }
+
+      if (!['Tersedia', 'Terisi'].includes(status_meja)) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'STATUS_MEJA_TIDAK_VALID',
+          message: "Status meja harus bernilai 'Tersedia' atau 'Terisi'."
+        });
+      }
+
+      const updated = await RestoranModel.updateMeja(idMeja, {
+        nomor_meja,
+        qr_code,
+        status_meja
+      });
+
+      return res.status(200).json({
+        status: 'success',
+        message: 'Data meja berhasil diperbarui.',
+        data: updated
+      });
+    } catch (err) {
+      if (err && err.code === 'ER_DUP_ENTRY') {
+        return res.status(409).json({
+          status: 'error',
+          code: 'MEJA_DUPLIKAT',
+          message: 'Nomor meja atau QR Code sudah digunakan oleh meja lain.'
+        });
+      }
+      console.error('Error updateMeja:', err);
+      return res.status(500).json({
+        status: 'error',
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Gagal memperbarui data meja.'
+      });
+    }
+  },
+
+  /**
+   * DELETE /api/v1/meja/:idMeja
+   */
+  async deleteMeja(req, res) {
+    try {
+      const idMeja = Number(req.params.idMeja);
+      if (!idMeja || Number.isNaN(idMeja)) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'BAD_REQUEST',
+          message: 'ID meja tidak valid.'
+        });
+      }
+
+      const existing = await RestoranModel.findMejaById(idMeja);
+      if (!existing) {
+        return res.status(404).json({
+          status: 'error',
+          code: 'MEJA_TIDAK_DITEMUKAN',
+          message: 'Data meja tidak ditemukan.'
+        });
+      }
+
+      await RestoranModel.deleteMeja(idMeja);
+      return res.status(200).json({
+        status: 'success',
+        message: 'Meja berhasil dihapus.'
+      });
+    } catch (err) {
+      if (err && err.code === 'ER_ROW_IS_REFERENCED_2') {
+        return res.status(409).json({
+          status: 'error',
+          code: 'MEJA_TERPAKAI',
+          message: 'Meja sudah memiliki riwayat pesanan dan tidak dapat dihapus.'
+        });
+      }
+      console.error('Error deleteMeja:', err);
+      return res.status(500).json({
+        status: 'error',
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Gagal menghapus meja.'
+      });
+    }
   }
 };
 

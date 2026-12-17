@@ -50,11 +50,15 @@ export default function KeranjangPage() {
         setTableContext(currentMeja, qrCode);
       }
 
-      const serverKeranjangId = await ensureServerKeranjang(currentMeja.id_meja);
+      const serverKeranjangId = await ensureServerKeranjang(
+        currentMeja.id_meja,
+        currentMeja.qr_code
+      );
 
       const res = await api.konfirmasiPesanan({
         id_meja: currentMeja.id_meja,
         id_keranjang: serverKeranjangId,
+        qr_code: currentMeja.qr_code,
         items: items.map((item) => ({
           id_menu: item.id_menu,
           jumlah: item.jumlah,
@@ -148,7 +152,7 @@ export default function KeranjangPage() {
                           type="button"
                           aria-label={`Hapus ${item.nama_menu}`}
                           onClick={() => removeItem(item.id_menu)}
-                          className="text-ink-secondary hover:text-red-600 p-1"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center -mr-2 -mt-2 text-ink-secondary hover:text-red-600 rounded-lg"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -162,9 +166,9 @@ export default function KeranjangPage() {
                             type="button"
                             aria-label={`Kurangi ${item.nama_menu}`}
                             onClick={() => updateQuantity(item.id_menu, -1)}
-                            className="w-9 h-9 rounded-lg bg-soft text-ink-primary flex items-center justify-center hover:bg-slate-200 transition"
+                            className="w-11 h-11 rounded-lg bg-soft text-ink-primary flex items-center justify-center hover:bg-slate-200 transition"
                           >
-                            <Minus className="w-3.5 h-3.5" />
+                            <Minus className="w-4 h-4" />
                           </button>
                           <span className="min-w-[24px] text-center text-sm font-bold text-ink-primary">
                             {item.jumlah}
@@ -173,9 +177,9 @@ export default function KeranjangPage() {
                             type="button"
                             aria-label={`Tambah ${item.nama_menu}`}
                             onClick={() => updateQuantity(item.id_menu, 1)}
-                            className="w-9 h-9 rounded-lg bg-primary hover:bg-primary-hover text-white flex items-center justify-center transition"
+                            className="w-11 h-11 rounded-lg bg-primary hover:bg-primary-hover text-white flex items-center justify-center transition"
                           >
-                            <Plus className="w-3.5 h-3.5" />
+                            <Plus className="w-4 h-4" />
                           </button>
                         </div>
                         <p className="text-sm font-bold text-ink-primary">

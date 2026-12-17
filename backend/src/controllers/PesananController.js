@@ -1,6 +1,8 @@
+const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
 const RestoranModel = require('../models/RestoranModel');
 const notificationService = require('../services/notificationService');
+const { JWT_SECRET } = require('../middleware/authMiddleware');
 
 /**
  * Helper membuat nomor pesanan unik format ORD-YYYYMMDD-NNN (sesuai Bab 7.1)
@@ -97,6 +99,14 @@ const PesananController = {
         });
       }
 
+      if (String(req.body.qr_code || '').trim().toUpperCase() !== String(meja.qr_code || '').toUpperCase()) {
+        return res.status(403).json({
+          status: 'error',
+          code: 'QR_MEJA_TIDAK_COCOK',
+          message: 'QR Code meja tidak sesuai dengan identitas meja.'
+        });
+      }
+
       let keranjang = await RestoranModel.findActiveKeranjangByMeja(idMeja);
       if (!keranjang) {
         keranjang = await RestoranModel.createActiveKeranjang(idMeja);
@@ -124,92 +134,101 @@ const PesananController = {
    * Implementasi sesuai Pseudocode Bab 6.6 & Spesifikasi Modul Bab 6.5.
    */
   async konfirmasiPesanan(req, res) {
-    const idMeja = Number(req.body.id_meja);
-    const idKeranjang = Number(req.body.id_keranjang);
-    const items = Array.isArray(req.body.items) ? req.body.items : [];
-
-    // 1. Validasi identitas meja dan keranjang
-    const meja = idMeja ? await RestoranModel.findMejaById(idMeja) : null;
-    if (!meja) {
-      return res.status(404).json({
-        status: 'error',
-        code: 'MEJA_TIDAK_DITEMUKAN',
-        message: 'Identitas meja tidak ditemukan.'
-      });
-    }
-
-    const keranjang = idKeranjang
-      ? await RestoranModel.findKeranjangByIdAndMeja(idKeranjang, idMeja)
-      : null;
-
-    if (!keranjang || keranjang.status_keranjang !== 'Aktif') {
-      return res.status(404).json({
-        status: 'error',
-        code: 'KERANJANG_TIDAK_DITEMUKAN',
-        message: 'Keranjang aktif untuk meja ini tidak ditemukan.'
-      });
-    }
-
-    if (items.length === 0) {
-      return res.status(400).json({
-        status: 'error',
-        code: 'KERANJANG_KOSONG',
-        message: 'Keranjang pesanan masih kosong.'
-      });
-    }
-
-    // 2. Validasi setiap item, ketersediaan menu, dan hitung subtotal di server (NFR-04)
-    let totalHarga = 0;
-    const daftarDetailValid = [];
-    const validationErrors = [];
-
-    for (const item of items) {
-      const idMenu = Number(item.id_menu ?? item.idMenu);
-      const jumlah = Number(item.jumlah);
-      const catatan = item.catatan ? String(item.catatan).trim().slice(0, 255) : null;
-
-      const menu = idMenu ? await RestoranModel.findMenuById(idMenu) : null;
-      if (!menu || !menu.ketersediaan) {
-        validationErrors.push({
-          field: 'id_menu',
-          value: idMenu,
-          reason: 'Status ketersediaan menu saat ini habis.'
-        });
-        continue;
-      }
-
-      if (!Number.isInteger(jumlah) || jumlah <= 0) {
-        validationErrors.push({
-          field: 'jumlah',
-          value: jumlah,
-          reason: 'Jumlah pesanan harus lebih dari 0.'
-        });
-        continue;
-      }
-
-      const subtotal = Number(menu.harga) * jumlah;
-      totalHarga += subtotal;
-      daftarDetailValid.push({
-        id_menu: menu.id_menu,
-        nama_menu: menu.nama_menu,
-        jumlah,
-        catatan,
-        subtotal
-      });
-    }
-
-    if (validationErrors.length > 0) {
-      return res.status(422).json({
-        status: 'error',
-        code: 'MENU_TIDAK_TERSEDIA',
-        message: 'Terdapat menu yang tidak tersedia atau jumlah tidak valid.',
-        errors: validationErrors
-      });
-    }
-
-    // 3. Simpan pesanan, detail pesanan, dan antrean dapur secara atomik (NFR-03)
-    const conn = await pool.getConnection();
+    let conn = null;
     try {
+      const idMeja = Number(req.body.id_meja);
+      const idKeranjang = Number(req.body.id_keranjang);
+      const items = req.body.items;
+
+      // 1. Validasi identitas meja, QR Code meja, dan keranjang
+      const meja = idMeja ? await RestoranModel.findMejaById(idMeja) : null;
+      if (!meja) {
+        return res.status(404).json({
+          status: 'error',
+          code: 'MEJA_TIDAK_DITEMUKAN',
+          message: 'Identitas meja tidak ditemukan.'
+        });
+      }
+
+      if (String(req.body.qr_code || '').trim().toUpperCase() !== String(meja.qr_code || '').toUpperCase()) {
+        return res.status(403).json({
+          status: 'error',
+          code: 'QR_MEJA_TIDAK_COCOK',
+          message: 'QR Code meja tidak sesuai dengan identitas meja.'
+        });
+      }
+
+      const keranjang = idKeranjang
+        ? await RestoranModel.findKeranjangByIdAndMeja(idKeranjang, idMeja)
+        : null;
+
+      if (!keranjang || keranjang.status_keranjang !== 'Aktif') {
+        return res.status(404).json({
+          status: 'error',
+          code: 'KERANJANG_TIDAK_DITEMUKAN',
+          message: 'Keranjang aktif untuk meja ini tidak ditemukan.'
+        });
+      }
+
+      if (!Array.isArray(items) || items.length === 0) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'KERANJANG_KOSONG',
+          message: 'Keranjang pesanan masih kosong.'
+        });
+      }
+
+      // 2. Validasi setiap item, ketersediaan menu, dan hitung subtotal di server (NFR-04)
+      let totalHarga = 0;
+      const daftarDetailValid = [];
+      const validationErrors = [];
+
+      for (const item of items) {
+        const idMenu = Number(item.id_menu ?? item.idMenu);
+        const jumlah = Number(item.jumlah);
+        const catatan = item.catatan ? String(item.catatan).trim().slice(0, 255) : null;
+
+        const menu = idMenu ? await RestoranModel.findMenuById(idMenu) : null;
+        if (!menu || !menu.ketersediaan) {
+          validationErrors.push({
+            field: 'id_menu',
+            value: idMenu,
+            reason: 'Status ketersediaan menu saat ini habis.'
+          });
+          continue;
+        }
+
+        if (!Number.isInteger(jumlah) || jumlah <= 0) {
+          validationErrors.push({
+            field: 'jumlah',
+            value: jumlah,
+            reason: 'Jumlah pesanan harus lebih dari 0.'
+          });
+          continue;
+        }
+
+        const subtotal = Number(menu.harga) * jumlah;
+        totalHarga += subtotal;
+        daftarDetailValid.push({
+          id_menu: menu.id_menu,
+          nama_menu: menu.nama_menu,
+          jumlah,
+          catatan,
+          subtotal
+        });
+      }
+
+      if (validationErrors.length > 0) {
+        return res.status(422).json({
+          status: 'error',
+          code: 'MENU_TIDAK_TERSEDIA',
+          message: 'Terdapat menu yang tidak tersedia atau jumlah tidak valid.',
+          errors: validationErrors
+        });
+      }
+
+      // 3. Simpan pesanan, detail pesanan, dan antrean dapur secara atomik (NFR-03)
+      conn = await pool.getConnection();
       await conn.beginTransaction();
 
       const nomorPesanan = await buatNomorPesananUnik(conn);
@@ -261,7 +280,13 @@ const PesananController = {
         data: responseData
       });
     } catch (err) {
-      await conn.rollback();
+      if (conn) {
+        try {
+          await conn.rollback();
+        } catch (_) {
+          // Abaikan galat rollback sekunder
+        }
+      }
       console.error('Error transaksi konfirmasiPesanan:', err);
       return res.status(500).json({
         status: 'error',
@@ -269,7 +294,7 @@ const PesananController = {
         message: 'Gagal menyimpan pesanan, silakan coba kembali.'
       });
     } finally {
-      conn.release();
+      if (conn) conn.release();
     }
   },
 
@@ -286,6 +311,33 @@ const PesananController = {
           status: 'error',
           code: 'PESANAN_TIDAK_DITEMUKAN',
           message: 'Pesanan tidak ditemukan.'
+        });
+      }
+
+      // Periksa otorisasi akses: staf ber-JWT valid ATAU pelanggan dengan qr_code meja cocok
+      let isStaffAuthorized = false;
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        const token = authHeader.slice(7).trim();
+        if (token) {
+          try {
+            jwt.verify(token, JWT_SECRET);
+            isStaffAuthorized = true;
+          } catch (_) {
+            isStaffAuthorized = false;
+          }
+        }
+      }
+
+      const qrQuery = String(req.query.qr_code || '').trim();
+      const isQrAuthorized =
+        Boolean(qrQuery) && qrQuery.toUpperCase() === String(pesanan.qr_code || '').toUpperCase();
+
+      if (!isStaffAuthorized && !isQrAuthorized) {
+        return res.status(403).json({
+          status: 'error',
+          code: 'FORBIDDEN',
+          message: 'Akses ditolak. QR Code meja tidak cocok atau autentikasi staf diperlukan.'
         });
       }
 

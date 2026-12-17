@@ -19,7 +19,7 @@ export default function PembaruanStatusPage() {
 
   const loadDetail = useCallback(async () => {
     try {
-      const res = await api.getDetailPesanan(nomorPesanan);
+      const res = await api.getDetailPesanan(nomorPesanan, { token });
       setPesanan(res.data);
       setErrorMsg('');
     } catch (err) {
@@ -27,7 +27,7 @@ export default function PembaruanStatusPage() {
     } finally {
       setLoading(false);
     }
-  }, [nomorPesanan]);
+  }, [nomorPesanan, token]);
 
   useEffect(() => {
     loadDetail();

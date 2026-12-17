@@ -11,12 +11,12 @@ export function extractQrCodeFromPayload(rawText) {
   const cleaned = String(rawText || '').trim();
   if (!cleaned) return '';
 
-  // 1. Cocokkan langsung pola RASAKITA-MEJA-XX di mana saja dalam string
-  const directMatch = cleaned.match(/RASAKITA-MEJA-\d{1,2}/i);
+  // 1. Cocokkan langsung pola RASAKITA-MEJA-<kode> (angka 1+ digit maupun alfanumerik seperti VIP1)
+  const directMatch = cleaned.match(/RASAKITA-MEJA-([A-Z0-9]+)/i);
   if (directMatch) {
-    const parts = directMatch[0].toUpperCase().split('-');
-    const num = parts[2].padStart(2, '0');
-    return `RASAKITA-MEJA-${num}`;
+    const suffix = directMatch[1].toUpperCase();
+    const normalized = /^\d+$/.test(suffix) ? suffix.padStart(2, '0') : suffix;
+    return `RASAKITA-MEJA-${normalized}`;
   }
 
   // 2. Coba parse sebagai URL (query ?qr=... atau segmen /meja/...)

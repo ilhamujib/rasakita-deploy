@@ -47,18 +47,20 @@ export const api = {
   // Pelanggan (Publik)
   getAllMeja: () => apiRequest('/meja'),
   getMenuByQrCode: (qrCode) => apiRequest(`/meja/${encodeURIComponent(qrCode)}/menu`),
-  initKeranjang: (idMeja) =>
+  initKeranjang: (idMeja, qrCode) =>
     apiRequest('/keranjang', {
       method: 'POST',
-      body: { id_meja: idMeja }
+      body: { id_meja: idMeja, qr_code: qrCode }
     }),
   konfirmasiPesanan: (payload) =>
     apiRequest('/pesanan', {
       method: 'POST',
       body: payload
     }),
-  getDetailPesanan: (nomorPesanan) =>
-    apiRequest(`/pesanan/${encodeURIComponent(nomorPesanan)}`),
+  getDetailPesanan: (nomorPesanan, { token, qrCode } = {}) => {
+    const qs = qrCode ? `?qr_code=${encodeURIComponent(qrCode)}` : '';
+    return apiRequest(`/pesanan/${encodeURIComponent(nomorPesanan)}${qs}`, { token });
+  },
 
   // Autentikasi Staf (UC-14)
   login: (username, password) =>
@@ -99,8 +101,37 @@ export const api = {
     return apiRequest(`/laporan/transaksi${qs}`, { token });
   },
 
-  // Admin: Manajemen Menu (UC-09, UC-10)
+  // Admin: Manajemen Menu & Kategori (UC-09, UC-10)
   getAllKategori: () => apiRequest('/kategori'),
+  createKategori: (token, payload) =>
+    apiRequest('/kategori', { method: 'POST', token, body: payload }),
+  updateKategori: (token, idKategori, payload) =>
+    apiRequest(`/kategori/${encodeURIComponent(idKategori)}`, {
+      method: 'PUT',
+      token,
+      body: payload
+    }),
+  deleteKategori: (token, idKategori) =>
+    apiRequest(`/kategori/${encodeURIComponent(idKategori)}`, {
+      method: 'DELETE',
+      token
+    }),
+
+  // Admin: Manajemen Meja & QR Code (FR-01)
+  createMeja: (token, payload) =>
+    apiRequest('/meja', { method: 'POST', token, body: payload }),
+  updateMeja: (token, idMeja, payload) =>
+    apiRequest(`/meja/${encodeURIComponent(idMeja)}`, {
+      method: 'PUT',
+      token,
+      body: payload
+    }),
+  deleteMeja: (token, idMeja) =>
+    apiRequest(`/meja/${encodeURIComponent(idMeja)}`, {
+      method: 'DELETE',
+      token
+    }),
+
   getAllMenuAdmin: (token) => apiRequest('/menu', { token }),
   createMenu: (token, payload) =>
     apiRequest('/menu', { method: 'POST', token, body: payload }),

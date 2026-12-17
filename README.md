@@ -30,6 +30,19 @@ Prototype web full-stack **RasaKita** (Kelompok Roda 5 — ADPL) berdasarkan dok
 2. **Tabel `keranjang` (`uq_keranjang_meja` → `idx_keranjang_meja`)**:
    - Pada DDL SDD awal Bab 4.4, kolom `id_meja` pada tabel `keranjang` memiliki `UNIQUE KEY uq_keranjang_meja (id_meja)` bersamaan dengan `UNIQUE KEY uq_pesanan_keranjang (id_keranjang)` dan `ON DELETE RESTRICT` pada tabel `pesanan`.
    - Pada implementasi ini, `uq_keranjang_meja (id_meja)` diubah menjadi index biasa **`KEY idx_keranjang_meja (id_meja)`**, sementara aturan bisnis **maksimal 1 keranjang berstatus `'Aktif'` per meja** ditegakkan pada lapisan aplikasi (`PesananController.initOrGetKeranjang()`). Dengan demikian, meja (mis. Meja 08) dapat melakukan pemesanan berulang kali secara berurutan tanpa perlu reset database.
+3. **Kontrak Payload `POST /api/v1/pesanan`**:
+   - Request menyertakan `{ id_meja, id_keranjang, qr_code, items }`.
+   - Field `items` disertakan pada payload karena skema 10 tabel inti SDD pada tabel `keranjang` tidak memiliki tabel terpisah `detail_keranjang`, sehingga daftar item yang dipilih pelanggan di sisi klien divalidasi ulang ketersediaan dan harganya di sisi server sebelum disimpan ke `detail_pesanan`.
+   - Field `qr_code` disertakan untuk mengikat akses pelanggan ke identitas meja yang dipindai sesuai keamanan integrasi SDD Bab 7.3 (mencegah manipulasi `id_meja` lintas meja).
+
+## Catatan Penyesuaian Deployment (DPL-01)
+
+- Implementasi proyek ini menggunakan **Node.js + Express (`mysql2/promise`)** di sisi backend dan **React + Vite** di sisi frontend sebagai realisasi modern dari arsitektur MVC pada dokumen SDD (menggantikan artefak `.war`/JDBC).
+- **Rekomendasi lingkungan produksi:**
+  - Gunakan *reverse proxy* (**Nginx** atau **Caddy**) dengan enkripsi **HTTPS TLS 1.2/1.3**.
+  - Gunakan akun MySQL berprinsip *least privilege* khusus aplikasi (bukan akun `root`).
+  - Jalankan aplikasi dengan `NODE_ENV=production` dan pastikan `JWT_SECRET` diisi dengan kunci acak yang kuat di `backend/.env` (tanpa nilai fallback).
+  - Jadwalkan pencadangan basis data harian dengan `npm run db:backup` (menghasilkan `backup_transaksi.bak` sesuai SDD Bab 7.2 & NFR-10) melalui `cron` (Linux) atau **Task Scheduler** (Windows).
 
 ## Kredensial Akun Staf Awal (`seed.sql`)
 

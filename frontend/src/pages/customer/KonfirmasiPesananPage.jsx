@@ -24,7 +24,7 @@ export default function KonfirmasiPesananPage() {
   const fetchPesanan = async (silent = false) => {
     if (!silent) setRefreshing(true);
     try {
-      const res = await api.getDetailPesanan(nomorPesanan);
+      const res = await api.getDetailPesanan(nomorPesanan, { qrCode });
       setPesanan(res.data);
       setErrorMsg('');
     } catch (err) {

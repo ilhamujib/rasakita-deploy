@@ -9,12 +9,13 @@ export default {
       colors: {
         primary: '#1B4332',
         'primary-hover': '#143326',
-        accent: '#E07A5F',
+        accent: '#B84A2D',
+        'accent-soft': '#E07A5F',
         surface: '#FFFFFF',
         page: '#E7EBEA',
         soft: '#EDF2F0',
         'ink-primary': '#000000',
-        'ink-secondary': '#64748B'
+        'ink-secondary': '#475569'
       }
     }
   },

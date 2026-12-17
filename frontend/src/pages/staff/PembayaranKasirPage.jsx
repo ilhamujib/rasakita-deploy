@@ -300,6 +300,18 @@ export default function PembayaranKasirPage() {
                   </div>
                 ) : (
                   <form onSubmit={handleProsesPembayaran} className="space-y-4 pt-2">
+                    {selectedOrder.status_pesanan !== 'SELESAI' && (
+                      <div
+                        role="alert"
+                        className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium flex items-start gap-2"
+                      >
+                        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                        <span>
+                          Pesanan masih berstatus {selectedOrder.status_pesanan}. Pembayaran hanya dapat diproses setelah dapur menandai pesanan SELESAI.
+                        </span>
+                      </div>
+                    )}
+
                     <div>
                       <span className="block text-xs font-semibold text-ink-primary mb-2">
                         Metode Pembayaran
@@ -379,8 +391,8 @@ export default function PembayaranKasirPage() {
 
                     <button
                       type="submit"
-                      disabled={submitting}
-                      className="w-full min-h-[48px] bg-primary hover:bg-primary-hover disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition shadow-sm"
+                      disabled={submitting || selectedOrder.status_pesanan !== 'SELESAI'}
+                      className="w-full min-h-[48px] bg-primary hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl transition shadow-sm"
                     >
                       {submitting ? 'Memproses Pembayaran...' : 'Proses Pembayaran & Terbitkan Nota'}
                     </button>

@@ -76,6 +76,49 @@ router.get(
 // ===== ADMIN: MANAJEMEN MENU & KATEGORI (UC-09, UC-10) =====
 router.get('/kategori', MenuController.getAllKategori);
 
+router.post(
+  '/kategori',
+  authenticateToken,
+  authorizeRoles(['Admin'], 'Akses ditolak untuk peran ini.'),
+  MenuController.createKategori
+);
+
+router.put(
+  '/kategori/:idKategori',
+  authenticateToken,
+  authorizeRoles(['Admin'], 'Akses ditolak untuk peran ini.'),
+  MenuController.updateKategori
+);
+
+router.delete(
+  '/kategori/:idKategori',
+  authenticateToken,
+  authorizeRoles(['Admin'], 'Akses ditolak untuk peran ini.'),
+  MenuController.deleteKategori
+);
+
+// ===== ADMIN: MANAJEMEN MEJA & QR CODE (FR-01) =====
+router.post(
+  '/meja',
+  authenticateToken,
+  authorizeRoles(['Admin'], 'Akses ditolak untuk peran ini.'),
+  MenuController.createMeja
+);
+
+router.put(
+  '/meja/:idMeja',
+  authenticateToken,
+  authorizeRoles(['Admin'], 'Akses ditolak untuk peran ini.'),
+  MenuController.updateMeja
+);
+
+router.delete(
+  '/meja/:idMeja',
+  authenticateToken,
+  authorizeRoles(['Admin'], 'Akses ditolak untuk peran ini.'),
+  MenuController.deleteMeja
+);
+
 router.get(
   '/menu',
   authenticateToken,

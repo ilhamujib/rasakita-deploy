@@ -1,7 +1,12 @@
+const path = require('path');
 const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 
-const JWT_SECRET = process.env.JWT_SECRET || 'rasakita_fallback_secret';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error('Variabel lingkungan JWT_SECRET wajib diisi di backend/.env');
+}
 
 /**
  * Pembatasan percobaan login gagal (brute-force protection) sesuai Bab 7.3

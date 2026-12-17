@@ -38,6 +38,35 @@ const RestoranModel = {
     return rows[0] || null;
   },
 
+  async findMejaByNomor(nomorMeja) {
+    const [rows] = await pool.execute(
+      'SELECT id_meja, nomor_meja, qr_code, status_meja FROM meja WHERE nomor_meja = ? LIMIT 1',
+      [nomorMeja]
+    );
+    return rows[0] || null;
+  },
+
+  async createMeja({ nomor_meja, qr_code, status_meja = 'Tersedia' }) {
+    const [result] = await pool.execute(
+      'INSERT INTO meja (nomor_meja, qr_code, status_meja) VALUES (?, ?, ?)',
+      [nomor_meja, qr_code, status_meja]
+    );
+    return this.findMejaById(result.insertId);
+  },
+
+  async updateMeja(idMeja, { nomor_meja, qr_code, status_meja }) {
+    await pool.execute(
+      'UPDATE meja SET nomor_meja = ?, qr_code = ?, status_meja = ? WHERE id_meja = ?',
+      [nomor_meja, qr_code, status_meja, idMeja]
+    );
+    return this.findMejaById(idMeja);
+  },
+
+  async deleteMeja(idMeja) {
+    const [result] = await pool.execute('DELETE FROM meja WHERE id_meja = ?', [idMeja]);
+    return result.affectedRows > 0;
+  },
+
   async updateStatusMeja(idMeja, statusMeja, conn = pool) {
     await conn.execute('UPDATE meja SET status_meja = ? WHERE id_meja = ?', [statusMeja, idMeja]);
   },
@@ -56,6 +85,38 @@ const RestoranModel = {
       [idKategori]
     );
     return rows[0] || null;
+  },
+
+  async findKategoriByName(namaKategori) {
+    const [rows] = await pool.execute(
+      'SELECT id_kategori, nama_kategori FROM kategori_menu WHERE LOWER(nama_kategori) = LOWER(?) LIMIT 1',
+      [namaKategori]
+    );
+    return rows[0] || null;
+  },
+
+  async createKategori(namaKategori) {
+    const [result] = await pool.execute(
+      'INSERT INTO kategori_menu (nama_kategori) VALUES (?)',
+      [namaKategori]
+    );
+    return this.findKategoriById(result.insertId);
+  },
+
+  async updateKategori(idKategori, namaKategori) {
+    await pool.execute(
+      'UPDATE kategori_menu SET nama_kategori = ? WHERE id_kategori = ?',
+      [namaKategori, idKategori]
+    );
+    return this.findKategoriById(idKategori);
+  },
+
+  async deleteKategori(idKategori) {
+    const [result] = await pool.execute(
+      'DELETE FROM kategori_menu WHERE id_kategori = ?',
+      [idKategori]
+    );
+    return result.affectedRows > 0;
   },
 
   async findMenuTersedia() {
@@ -191,7 +252,7 @@ const RestoranModel = {
 
   async findPesananByNomor(nomorPesanan, conn = pool) {
     const [rows] = await conn.execute(
-      `SELECT p.nomor_pesanan, p.id_meja, m.nomor_meja, p.id_keranjang, p.tanggal_pesanan, p.status_pesanan,
+      `SELECT p.nomor_pesanan, p.id_meja, m.nomor_meja, m.qr_code, p.id_keranjang, p.tanggal_pesanan, p.status_pesanan,
               d.id_daftar, d.waktu_masuk, d.status_antrean, d.waktu_mulai_diproses, d.waktu_selesai
        FROM pesanan p
        JOIN meja m ON p.id_meja = m.id_meja

@@ -4,6 +4,7 @@ import {
   ChefHat,
   CreditCard,
   ClipboardList,
+  QrCode,
   BarChart3,
   LogOut
 } from 'lucide-react';
@@ -26,6 +27,12 @@ const NAV_ITEMS = [
     to: '/admin/menu',
     label: 'Manajemen Menu',
     icon: ClipboardList,
+    roles: ['Admin']
+  },
+  {
+    to: '/admin/meja',
+    label: 'Manajemen Meja',
+    icon: QrCode,
     roles: ['Admin']
   },
   {
