@@ -350,7 +350,7 @@ export default function PembayaranKasirPage() {
                         id="jumlah-bayar"
                         type="number"
                         min={0}
-                        step="500"
+                        step="1"
                         value={jumlahBayar}
                         onChange={(e) => setJumlahBayar(e.target.value)}
                         className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-300 text-sm font-semibold text-ink-primary focus:border-primary"

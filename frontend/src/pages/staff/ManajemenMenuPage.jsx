@@ -495,7 +495,7 @@ export default function ManajemenMenuPage() {
                     type="number"
                     required
                     min={1}
-                    step="500"
+                    step="1"
                     value={form.harga}
                     onChange={(e) => setForm({ ...form, harga: e.target.value })}
                     placeholder="25000"
