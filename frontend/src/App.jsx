@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from 'react-r
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import DemoBanner from './components/DemoBanner';
 import DemoQuickSwitcher from './components/DemoQuickSwitcher';
 import ScanQrPage from './pages/customer/ScanQrPage';
 import BerandaMenuPage from './pages/customer/BerandaMenuPage';
@@ -34,6 +35,7 @@ export default function App() {
     <AuthProvider>
       <CartProvider>
         <BrowserRouter>
+          <DemoBanner />
           <Routes>
             {/* Halaman Pembuka: Scan QR Code (UC-01) */}
             <Route path="/" element={<ScanQrPage />} />

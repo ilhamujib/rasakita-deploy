@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { UtensilsCrossed, Lock, User, AlertCircle } from 'lucide-react';
+import { UtensilsCrossed, Lock, User, AlertCircle, Info } from 'lucide-react';
 import { getHomeRouteForRole, useAuth } from '../../context/AuthContext';
 
 export default function LoginPage() {
@@ -43,6 +43,16 @@ export default function LoginPage() {
           <p className="text-sm text-ink-secondary">
             Silakan masuk menggunakan akun operasional Anda (Admin, Kasir, Kitchen, Pelayan, atau Pemilik Restoran).
           </p>
+        </div>
+
+        <div
+          role="note"
+          className="bg-amber-50 border border-amber-200 text-amber-950 rounded-xl p-3 flex items-start gap-2.5 text-xs leading-relaxed"
+        >
+          <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>
+            Aplikasi ini berjalan dalam <strong>Mode Demo</strong>. Anda dapat memasukkan kredensial akun demo atau menggunakan tombol <strong>Mode Demo</strong> di pojok kanan bawah untuk berpindah peran staf dengan cepat.
+          </span>
         </div>
 
         {errorMsg && (

@@ -5,6 +5,7 @@ const RestoranModel = require('../models/RestoranModel');
 const { JWT_SECRET } = require('../middleware/authMiddleware');
 
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const VALID_METODE_PEMBAYARAN = ['Tunai', 'QRIS', 'Debit'];
 
 const TransaksiLaporanController = {
   /**
@@ -109,6 +110,14 @@ const TransaksiLaporanController = {
           status: 'error',
           code: 'METODE_KOSONG',
           message: 'Metode pembayaran wajib dipilih.'
+        });
+      }
+
+      if (!VALID_METODE_PEMBAYARAN.includes(metodePembayaran)) {
+        return res.status(400).json({
+          status: 'error',
+          code: 'METODE_TIDAK_VALID',
+          message: 'Metode pembayaran tidak valid. Pilih Tunai, QRIS, atau Debit.'
         });
       }
 

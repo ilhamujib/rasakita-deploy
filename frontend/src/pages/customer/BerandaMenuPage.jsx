@@ -164,7 +164,7 @@ export default function BerandaMenuPage() {
                       key={kat}
                       type="button"
                       onClick={() => setSelectedKategori(kat)}
-                      className={`shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-sm font-medium transition ${
+                      className={`shrink-0 min-h-[44px] px-4 py-1.5 rounded-full text-sm font-medium transition ${
                         active
                           ? 'bg-primary text-white shadow-sm'
                           : 'bg-surface border border-slate-200 text-ink-primary hover:bg-soft'
@@ -228,7 +228,7 @@ export default function BerandaMenuPage() {
                           <button
                             type="button"
                             onClick={(e) => handleQuickAdd(e, menu)}
-                            className="w-full min-h-[40px] bg-surface border border-slate-300 hover:bg-soft text-ink-primary text-xs font-semibold rounded-xl flex items-center justify-center gap-1 transition"
+                            className="w-full min-h-[44px] bg-surface border border-slate-300 hover:bg-soft text-ink-primary text-xs font-semibold rounded-xl flex items-center justify-center gap-1 transition"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             Tambah

@@ -67,11 +67,16 @@ export default function StaffLayout({ title, subtitle, children }) {
                 <UtensilsCrossed className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-base font-bold text-ink-primary block leading-tight">
-                  RasaKita
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-base font-bold text-ink-primary block leading-tight">
+                    RasaKita
+                  </span>
+                  <span className="no-print text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 leading-none">
+                    Demo
+                  </span>
+                </div>
                 <span className="text-[11px] text-ink-secondary block leading-tight">
-                  Portal Operasional
+                  Portal Operasional • Mode Demo
                 </span>
               </div>
             </div>

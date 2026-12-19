@@ -2,16 +2,19 @@
 
 Prototype web full-stack **RasaKita** (Kelompok Roda 5 — ADPL) berdasarkan dokumen [ADPL_SDD_Roda5.pdf](docs/ADPL_SDD_Roda5.pdf).
 
+> **Catatan Mode Demo:** Aplikasi ini berjalan sebagai **prototipe demo interaktif** untuk keperluan simulasi, presentasi, dan pengujian seluruh 6 peran RasaKita. Antarmuka dilengkapi `DemoBanner` global di bagian atas, badge `DEMO` pada header, keterangan pada halaman login, serta tombol floating **Mode Demo** (`DemoQuickSwitcher`) di pojok kanan bawah untuk berpindah meja atau akun staf dengan cepat.
+
 ## Struktur Proyek
 
 - `database/` — DDL 10 tabel (`schema.sql`) dan data awal (`seed.sql`) untuk MySQL (`db_restoran_qr`).
 - `backend/` — REST API MVC berbasis Node.js + Express.js + `mysql2/promise` + JWT + `bcryptjs` + SSE.
-- `frontend/` — Antarmuka React (Vite) + Tailwind CSS mencakup seluruh 11 layar SDD (`WF-01` s.d. `WF-11`) dan floating **Demo Quick-Switcher**.
+- `frontend/` — Antarmuka React (Vite) + Tailwind CSS mencakup seluruh 12 layar SDD (`WF-01` s.d. `WF-12`), halaman pembuka Scan QR (`/` — `UC-01`), `DemoBanner`, dan tombol floating **Mode Demo** (`DemoQuickSwitcher`).
 
-## Daftar 11 Layar SDD (`WF-01` s.d. `WF-11`)
+## Daftar 12 Layar SDD (`WF-01` s.d. `WF-12`) + Halaman Pembuka Scan QR
 
 | Kode | Layar | Rute | Aktor |
 |---|---|---|---|
+| `UC-01` | Halaman Pembuka Scan QR Meja | `/` | Pelanggan |
 | `WF-01` | Halaman Menu Utama | `/meja/:qrCode` | Pelanggan |
 | `WF-02` | Halaman Detail dan Pemilihan Menu | `/meja/:qrCode/menu/:idMenu` | Pelanggan |
 | `WF-03` | Halaman Keranjang Pesanan | `/meja/:qrCode/keranjang` | Pelanggan |
@@ -20,9 +23,10 @@ Prototype web full-stack **RasaKita** (Kelompok Roda 5 — ADPL) berdasarkan dok
 | `WF-06` | Halaman Pembaruan Status Pesanan | `/dapur/pesanan/:nomorPesanan` | Kitchen, Pelayan |
 | `WF-07` | Halaman Manajemen Menu | `/admin/menu` | Admin |
 | `WF-08` | Halaman Pembayaran | `/kasir` | Kasir |
-| `WF-09` | Halaman Nota | `/kasir/nota/:idTransaksi` | Kasir |
+| `WF-09` | Halaman Nota | `/kasir/nota/:idTransaksi` | Kasir, Admin, Pemilik Restoran |
 | `WF-10` | Halaman Laporan Transaksi | `/laporan` | Pemilik Restoran, Admin |
 | `WF-11` | Halaman Login | `/login` | Admin, Kasir, Kitchen, Pelayan, Pemilik Restoran |
+| `WF-12` | Halaman Manajemen Meja & QR Code | `/admin/meja` | Admin |
 
 ## Catatan Revisi Skema Basis Data (Sinkronisasi SDD Bab 4.4)
 
@@ -73,4 +77,4 @@ Seluruh kata sandi di-hash menggunakan **bcrypt (cost factor 10)** dengan salt u
    npm.cmd install
    npm.cmd run dev
    ```
-   Buka `http://localhost:5173` di browser (otomatis mengarah ke simulasi Scan QR **Meja 08**). Gunakan tombol **Demo** di pojok kanan bawah untuk berpindah antar meja dan 5 akun staf saat presentasi.
+   Buka `http://localhost:5173` di browser — halaman awal membuka **Scan QR Code Meja (`UC-01`)** dengan pilihan kamera langsung, unggah gambar QR, pilih meja manual, dan daftar QR Meja 1–8. Gunakan tombol **Mode Demo** di pojok kanan bawah untuk berpindah antar meja dan 5 akun staf saat presentasi.

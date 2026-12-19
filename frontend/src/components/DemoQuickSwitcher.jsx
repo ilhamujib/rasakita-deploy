@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { SlidersHorizontal, X, QrCode, Users } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { SlidersHorizontal, X, QrCode, Users, FlaskConical } from 'lucide-react';
 import { getHomeRouteForRole, useAuth } from '../context/AuthContext';
 
 const DEMO_ACCOUNTS = [
@@ -19,6 +19,16 @@ export default function DemoQuickSwitcher() {
   const [errMsg, setErrMsg] = useState('');
   const { pengguna, loginWithCredentials } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  // Posisi adaptif agar tidak menutupi tombol CTA sticky footer di layar mobile
+  const isDetailOrCart = /^\/meja\/[^/]+\/(menu\/[^/]+|keranjang)\/?$/.test(pathname);
+  const isMenuHome = /^\/meja\/[^/]+\/?$/.test(pathname);
+  const positionClass = isDetailOrCart
+    ? 'bottom-36 right-4 sm:bottom-6 sm:right-6'
+    : isMenuHome
+    ? 'bottom-24 right-4 sm:bottom-6 sm:right-6'
+    : 'bottom-5 right-4 sm:bottom-6 sm:right-6';
 
   const handleSwitchStaff = async (acc) => {
     setLoadingRole(acc.label);
@@ -40,24 +50,31 @@ export default function DemoQuickSwitcher() {
   };
 
   return (
-    <div className="no-print fixed bottom-4 right-4 z-50">
+    <div className={`no-print fixed ${positionClass} z-50 flex flex-col items-end`}>
       {open && (
-        <div className="mb-2 w-72 bg-surface border border-slate-200 rounded-2xl shadow-xl p-4 space-y-4">
+        <div className="mb-3 w-[min(20rem,calc(100vw-2rem))] max-h-[75vh] overflow-y-auto bg-surface border border-slate-200 rounded-2xl shadow-xl p-4 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
             <div>
-              <p className="text-xs font-bold text-ink-primary">Demo Quick-Switcher</p>
+              <p className="text-xs font-bold text-ink-primary">Mode Demo — Quick Switcher</p>
               <p className="text-[11px] text-ink-secondary">
                 {pengguna ? `Aktif: ${pengguna.role}` : 'Mode Pelanggan (QR)'}
               </p>
             </div>
             <button
               type="button"
-              aria-label="Tutup Demo Quick-Switcher"
+              aria-label="Tutup Mode Demo"
               onClick={() => setOpen(false)}
-              className="p-1 rounded-lg text-ink-secondary hover:bg-soft"
+              className="p-1.5 rounded-lg text-ink-secondary hover:bg-soft"
             >
               <X className="w-4 h-4" />
             </button>
+          </div>
+
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-start gap-2 text-[11px] text-amber-950 leading-relaxed">
+            <FlaskConical className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>
+              <strong>Aplikasi Demo Prototipe</strong> — Panel ini disediakan khusus untuk simulasi presentasi dan pengujian seluruh 6 peran RasaKita tanpa perlu keluar-masuk manual.
+            </span>
           </div>
 
           {errMsg && (
@@ -128,12 +145,19 @@ export default function DemoQuickSwitcher() {
 
       <button
         type="button"
+        aria-expanded={open}
+        aria-label="Buka panel Mode Demo untuk berpindah meja atau akun staf"
         onClick={() => setOpen((prev) => !prev)}
-        className="ml-auto flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-ink-primary/90 hover:bg-ink-primary text-white text-xs font-semibold shadow-lg transition"
-        title="Buka Demo Quick-Switcher"
+        className="ml-auto min-h-[56px] px-5 py-3 rounded-2xl bg-ink-primary hover:bg-slate-900 border-2 border-amber-400 text-white shadow-xl flex items-center gap-3 transition"
+        title="Buka Mode Demo Quick-Switcher"
       >
-        <SlidersHorizontal className="w-3.5 h-3.5" />
-        <span>Demo</span>
+        <SlidersHorizontal className="w-5 h-5 text-amber-300 shrink-0" aria-hidden="true" />
+        <span className="text-left">
+          <span className="text-sm sm:text-base font-bold leading-tight block">Mode Demo</span>
+          <span className="text-[11px] font-medium text-amber-200 leading-tight block">
+            Ganti Meja / Akun Staf
+          </span>
+        </span>
       </button>
     </div>
   );

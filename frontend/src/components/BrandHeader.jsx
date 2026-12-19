@@ -13,6 +13,9 @@ export function BrandHeader({ rightSlot = null }) {
         <span className="text-lg font-bold tracking-tight text-ink-primary">
           RasaKita
         </span>
+        <span className="no-print text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+          Demo
+        </span>
       </div>
       {rightSlot}
     </header>
