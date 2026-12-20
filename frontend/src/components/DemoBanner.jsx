@@ -17,7 +17,7 @@ export default function DemoBanner() {
           Mode Demo
         </span>
         <span>
-          Aplikasi ini adalah <strong>prototipe demo RasaKita</strong> (Kelompok Roda5 — ADPL) untuk simulasi &amp; pengujian. Gunakan tombol <strong>Mode Demo</strong> di pojok kanan bawah untuk berpindah meja atau akun staf.
+          Aplikasi ini adalah <strong>prototipe demo RasaKita</strong> (Kelompok Roda5 — ADPL) untuk simulasi &amp; pengujian. Gunakan tombol <strong>Mode Demo</strong> di pojok kanan bawah untuk berpindah meja atau akun staf. <strong>Catatan:</strong> permintaan awal dapat memakan waktu ±30–60 detik karena <em>cold start</em> backend (Render Free).
         </span>
       </div>
     </div>

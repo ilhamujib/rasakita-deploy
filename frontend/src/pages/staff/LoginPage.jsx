@@ -51,7 +51,7 @@ export default function LoginPage() {
         >
           <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
           <span>
-            Aplikasi ini berjalan dalam <strong>Mode Demo</strong>. Anda dapat memasukkan kredensial akun demo atau menggunakan tombol <strong>Mode Demo</strong> di pojok kanan bawah untuk berpindah peran staf dengan cepat.
+            Aplikasi ini berjalan dalam <strong>Mode Demo</strong>. Anda dapat memasukkan kredensial akun demo atau menggunakan tombol <strong>Mode Demo</strong> di pojok kanan bawah untuk berpindah peran staf dengan cepat. Proses masuk pertama mungkin memerlukan waktu ±30–60 detik karena <em>cold start</em> server backend (Render Free).
           </span>
         </div>
 

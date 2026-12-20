@@ -73,7 +73,7 @@ export default function DemoQuickSwitcher() {
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-start gap-2 text-[11px] text-amber-950 leading-relaxed">
             <FlaskConical className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
             <span>
-              <strong>Aplikasi Demo Prototipe</strong> — Panel ini disediakan khusus untuk simulasi presentasi dan pengujian seluruh 6 peran RasaKita tanpa perlu keluar-masuk manual.
+              <strong>Aplikasi Demo Prototipe</strong> — Panel ini disediakan khusus untuk simulasi presentasi dan pengujian seluruh 6 peran RasaKita tanpa perlu keluar-masuk manual. Permintaan/login pertama mungkin memerlukan waktu ±30–60 detik karena <em>cold start</em> server backend (Render Free).
             </span>
           </div>
 

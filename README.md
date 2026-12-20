@@ -2,7 +2,7 @@
 
 Prototype web full-stack **RasaKita** (Kelompok Roda 5 — ADPL) berdasarkan dokumen [ADPL_SDD_Roda5.pdf](docs/ADPL_SDD_Roda5.pdf).
 
-> **Catatan Mode Demo:** Aplikasi ini berjalan sebagai **prototipe demo interaktif** untuk keperluan simulasi, presentasi, dan pengujian seluruh 6 peran RasaKita. Antarmuka dilengkapi `DemoBanner` global di bagian atas, badge `DEMO` pada header, keterangan pada halaman login, serta tombol floating **Mode Demo** (`DemoQuickSwitcher`) di pojok kanan bawah untuk berpindah meja atau akun staf dengan cepat.
+> **Catatan Mode Demo:** Aplikasi ini berjalan sebagai **prototipe demo interaktif** untuk keperluan simulasi, presentasi, dan pengujian seluruh 6 peran RasaKita. Antarmuka dilengkapi `DemoBanner` global di bagian atas, badge `DEMO` pada header, keterangan pada halaman login, serta tombol floating **Mode Demo** (`DemoQuickSwitcher`) di pojok kanan bawah untuk berpindah meja atau akun staf dengan cepat. Karena backend demo di-host menggunakan paket **Render Free**, akses atau permintaan pertama setelah server *idle* dapat mengalami ***cold start*** sekitar **±30–60 detik** sebelum server merespons secara normal.
 
 ## Struktur Proyek
 
@@ -42,6 +42,7 @@ Prototype web full-stack **RasaKita** (Kelompok Roda 5 — ADPL) berdasarkan dok
 ## Catatan Penyesuaian Deployment (DPL-01)
 
 - Implementasi proyek ini menggunakan **Node.js + Express (`mysql2/promise`)** di sisi backend dan **React + Vite** di sisi frontend sebagai realisasi modern dari arsitektur MVC pada dokumen SDD (menggantikan artefak `.war`/JDBC).
+- **Lingkungan demo yang di-deploy:** Frontend menggunakan **Vercel**, backend menggunakan **Render Free**, dan basis data menggunakan **TiDB Cloud**. Pada paket Render Free, layanan backend akan memasuki kondisi *idle* jika tidak menerima trafik dan memerlukan ***cold start*** sekitar **±30–60 detik** pada permintaan pertama saat baru bangun.
 - **Rekomendasi lingkungan produksi:**
   - Gunakan *reverse proxy* (**Nginx** atau **Caddy**) dengan enkripsi **HTTPS TLS 1.2/1.3**.
   - Gunakan akun MySQL berprinsip *least privilege* khusus aplikasi (bukan akun `root`).
